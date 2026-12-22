@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,8 +22,13 @@ jobs:
           gradle-version: "8.9"
 
       - name: Extract project
+        run: unzip -q DuoTapHelper_Android_MVP.zip -d extracted
+
+      - name: Fix Java and Kotlin compatibility
         run: |
-          unzip -q DuoTapHelper_Android_MVP.zip -d extracted
+          cd extracted/DuoTapHelper
+          sed -i '/android {/a\    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }' app/build.gradle.kts
+          sed -i '/android {/a\    kotlinOptions { jvmTarget = "17" }' app/build.gradle.kts
 
       - name: Build APK
         run: |
